@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MingoBooks 3D - Không Gian Tri Thức</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+    <canvas id="canvas3d"></canvas>
+
+    <div id="authBox" class="auth-wrapper">
+        <div id="loginForm" class="auth-card">
+            <div class="logo" style="justify-content: center; margin-bottom: 20px;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="logo-icon">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+                <span class="logo-text">THƯ<span>VIỆN SÁCH</span> <small>3D</small></span>
+            </div>
+            <p style="color: #9ca3af; font-size: 0.9em; margin-top: -10px;">Xuyên không vào không gian tri thức số</p>
+            <input type="text" id="lPhone" placeholder="Số điện thoại" value="0865597709">
+            <input type="password" id="lPass" placeholder="Mật khẩu">
+            <button onclick="login()">Bước Vào Không Gian 🚀</button>
+            <p class="auth-switch">Chưa có tài khoản? <a href="#" onclick="switchForm(true)">Đăng ký ngay</a></p>
+        </div>
+
+        <div id="registerForm" class="auth-card hidden">
+            <h2>Đăng Ký Thành Viên</h2>
+            <p style="color: #9ca3af; font-size: 0.9em;">Tạo tài khoản phi hành gia mới</p>
+            <input type="text" id="rName" placeholder="Họ và tên">
+            <input type="text" id="rPhone" placeholder="Số điện thoại">
+            <input type="password" id="rPass" placeholder="Mật khẩu">
+            <button onclick="register()">Đăng Ký ✨</button>
+            <p class="auth-switch">Đã có tài khoản? <a href="#" onclick="switchForm(false)">Đăng nhập</a></p>
+        </div>
+    </div>
+
+    <div id="mainBox" class="hidden">
+        <header>
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="logo-icon">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+                <span class="logo-text">THƯ<span>VIỆN SÁCH</span> <small>3D</small></span>
+            </div>
+            
+            <div class="user-info" style="display: flex; align-items: center; gap: 12px;">
+                <div>
+                    Tên tài khoản phi hành gia: <span id="uName">Độc giả</span>
+                    <span id="vipBadge" class="hidden" style="color: gold; margin-left: 5px; font-weight: bold; text-shadow: 0 0 8px gold;">👑 VIP</span>
+                </div>
+                
+                <div id="upgradeBox" class="hidden">
+                    <button onclick="upgradeVIP()" style="background: linear-gradient(45deg, #f59e0b, #d97706); color: white; border: none; padding: 6px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; box-shadow: 0 0 15px rgba(245, 158, 11, 0.6); transition: 0.2s;">
+                        🔥 Nâng cấp VIP
+                    </button>
+                </div>
+
+                <button onclick="location.reload()" style="background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">Thoát</button>
+            </div>
+        </header>
+
+        <div class="search-bar" style="text-align: center; margin: 30px 0;">
+            <input type="text" id="searchInp" placeholder="Tìm tên sách hoặc tác giả..." style="padding: 11px; width: 300px; border-radius: 6px; border: 1px solid #4f46e5; background: rgba(31, 41, 55, 0.8); color: white; backdrop-filter: blur(5px);">
+            <button onclick="searchBooks()" style="padding: 11px 22px; background: #6366f1; color: white; border: none; border-radius: 6px; margin-left: 10px; cursor: pointer; font-weight: bold; box-shadow: 0 0 10px #6366f1;">Tìm Sách</button>
+        </div>
+
+        <div class="categories" style="text-align: center; margin-bottom: 30px;">
+            <button class="cat-btn active" onclick="filterCat('Tất cả', this)">Tất cả</button>
+            <button class="cat-btn" onclick="filterCat('Kỹ năng sống', this)">Kỹ năng sống</button>
+            <button class="cat-btn" onclick="filterCat('Văn học', this)">Văn học</button>
+            <button class="cat-btn" onclick="filterCat('Khoa học', this)">Khoa học</button>
+            <button class="cat-btn" onclick="filterCat('Kinh tế', this)">Kinh tế</button>
+        </div>
+
+        <div id="booksContainer"></div>
+    </div>
+
+    <div id="bookModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle" style="color: #fff; margin-top: 0;">Tên Sách</h2>
+            <p id="modalAuthor" style="color: #9ca3af; font-style: italic; margin-top: -5px;">Tác giả</p>
+            
+            <div id="modalContentBody" style="background: #111827; padding: 20px; border-radius: 8px; max-height: 250px; overflow-y: auto; margin: 20px 0; color: #e2e8f0; line-height: 1.6; text-align: justify;">
+                Đang tải nội dung tri thức từ vệ tinh số...
+            </div>
+
+            <hr style="border-color: #374151; margin: 20px 0;">
+
+            <h3 style="margin-top: 0;">Ý kiến độc giả</h3>
+            <div id="reviewsList" style="max-height: 150px; overflow-y: auto; margin-bottom: 15px;"></div>
+            
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="reviewInp" placeholder="Viết cảm nghĩ của bạn về sách..." style="flex: 1; padding: 10px; background: #1f2937; border: 1px solid #374151; color: #fff; border-radius: 6px;">
+                <button onclick="submitReview()" style="padding: 10px 20px; background: #4f46e5; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Gửi</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let currentCategory = 'Tất cả';
+        let activeBookId = null;
+
+        // --- 🚀 KÍCH HOẠT NỀN VŨ TRỤ 3D (THREE.JS) ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 1000);
+        camera.position.z = 1;
+        camera.rotation.x = Math.PI / 2;
+
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas3d'), antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const starGeo = new THREE.BufferGeometry();
+        const starCount = 2000;
+        const positions = new Float32Array(starCount * 3);
+        const velocities = [];
+
+        for (let i = 0; i < starCount; i++) {
+            positions[i * 3] = Math.random() * 600 - 300;
+            positions[i * 3 + 1] = Math.random() * 600 - 300;
+            positions[i * 3 + 2] = Math.random() * 600 - 300;
+            velocities.push(Math.random() * 0.4 + 0.1);
+        }
+
+        starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const starMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 1.2, transparent: true });
+        const stars = new THREE.Points(starGeo, starMaterial);
+        scene.add(stars);
+
+        function animate3D() {
+            const positionAttribute = starGeo.getAttribute('position');
+            for (let i = 0; i < starCount; i++) {
+                let pY = positionAttribute.getY(i);
+                pY -= velocities[i];
+                if (pY < -300) pY = 300;
+                positionAttribute.setY(i, pY);
+            }
+            positionAttribute.needsUpdate = true;
+            stars.rotation.y += 0.0008;
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate3D);
+        }
+        animate3D();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- 💎 HIỆU ỨNG CARD NGHIÊNG LẬT 3D TILT ---
+        function apply3dTiltEffect() {
+            const cards = document.querySelectorAll('.book-card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const xc = rect.width / 2;
+                    const yc = rect.height / 2;
+                    const angleX = (yc - y) / 10;
+                    const angleY = (x - xc) / 10;
+                    card.style.transform = `perspective(500px) rotateX(${angleX}deg) rotateY(${angleY}deg) scale(1.04)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = `perspective(500px) rotateX(0deg) rotateY(0deg) scale(1)`;
+                });
+            });
+        }
+
+        // --- 🛠️ HỆ THỐNG ĐIỀU HƯỚNG VÀ API GỐC ---
+        function switchForm(isRegister) {
+            if(isRegister) {
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('registerForm').classList.remove('hidden');
+            } else {
+                document.getElementById('registerForm').classList.add('hidden');
+                document.getElementById('loginForm').classList.remove('hidden');
+            }
+        }
+
+        async function register() {
+            const fullName = document.getElementById('rName').value;
+            const phone = document.getElementById('rPhone').value;
+            const password = document.getElementById('rPass').value;
+            if(!fullName || !phone || !password) return alert("Vui lòng điền đầy đủ các ô!");
+
+            try {
+                const res = await fetch('/auth/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ phone, password, fullName })
+                });
+                if(res.ok) {
+                    alert("Đăng ký thành viên mới hoàn tất!");
+                    switchForm(false);
+                    document.getElementById('lPhone').value = phone;
+                } else {
+                    const err = await res.json();
+                    alert(err.error || "Gặp sự cố khi đăng ký!");
+                }
+            } catch (e) { alert("Không kết nối tới máy chủ."); }
+        }
+
+        async function login() {
+            const phone = document.getElementById('lPhone').value;
+            const password = document.getElementById('lPass').value;
+            if(!phone || !password) return alert("Vui lòng điền số điện thoại và mật khẩu!");
+
+            try {
+                const res = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ phone, password })
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    currentUser = data;
+                    document.getElementById('authBox').classList.add('hidden');
+                    document.getElementById('mainBox').classList.remove('hidden');
+                    document.getElementById('uName').innerText = data.profile.full_name;
+
+                    renderVipUI(data.profile.status);
+                    loadBooks();
+                } else {
+                    alert(data.error || "Số điện thoại hoặc mật khẩu không đúng!");
+                }
+            } catch (e) { alert("Lỗi liên lạc hệ thống!"); }
+        }
+
+        function renderVipUI(status) {
+            if (status === 'Premium') {
+                document.getElementById('vipBadge').classList.remove('hidden');
+                document.getElementById('upgradeBox').classList.add('hidden'); 
+            } else {
+                document.getElementById('vipBadge').classList.add('hidden');
+                document.getElementById('upgradeBox').classList.remove('hidden'); 
+            }
+        }
+
+        async function upgradeVIP() {
+            if(!currentUser) return;
+            if(confirm("Bạn muốn kích hoạt gói Premium để mở khóa toàn bộ đặc quyền sách VIP?")) {
+                currentUser.profile.status = 'Premium';
+                renderVipUI('Premium');
+                alert("Chúc mừng phi hành gia đã nâng cấp VIP Premium thành công! 👑");
+                loadBooks(); 
+            }
+        }
+
+        async function loadBooks(searchQuery = '') {
+            try {
+                let url = `/books?category=${encodeURIComponent(currentCategory)}`;
+                if(searchQuery) url += `&q=${encodeURIComponent(searchQuery)}`;
+
+                const res = await fetch(url);
+                const books = await res.json();
+                const container = document.getElementById('booksContainer');
+                container.innerHTML = '';
+
+                books.forEach(book => {
+                    const card = document.createElement('div');
+                    card.className = 'book-card';
+                    card.setAttribute('onclick', `openBook('${book.id}')`);
+                    card.innerHTML = `
+                        <div style="background: rgba(31, 41, 55, 0.8); padding: 20px; border-radius: 8px;">
+                            <h3 style="margin:0; color:#fff;">${book.title}</h3>
+                            <p style="margin:5px 0 0 0; color:#9ca3af; font-size:0.85em;">${book.author}</p>
+                        </div>
+                        <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:0.8em; color:#818cf8;">${book.category}</span>
+                            ${book.is_premium ? '<span style="color:gold; font-weight:bold; text-shadow: 0 0 6px gold;">👑 VIP</span>' : '<span style="color:#4ade80;">Free</span>'}
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                apply3dTiltEffect();
+            } catch (e) { console.error("Lỗi nạp kho sách:", e); }
+        }
+
+        async function openBook(bookId) {
+            activeBookId = bookId;
+            const userId = currentUser ? currentUser.id : '';
+            const userStatus = currentUser ? currentUser.profile.status : 'Free';
+
+            try {
+                const res = await fetch(`/books/${bookId}/read?user_id=${userId}&status=${userStatus}`);
+                const resData = await res.json();
+
+                if (!res.ok) {
+                    return alert(resData.message || "Không thể xem sách!");
+                }
+
+                document.getElementById('modalTitle').innerText = resData.data.title;
+                document.getElementById('modalAuthor').innerText = `Tác giả: ${resData.data.author}`;
+                
+                let contentHTML = resData.data.content || "Nội dung đang được số hóa.";
+                if(resData.lastPosition) {
+                    contentHTML = `<p style="color: #6366f1; font-size:0.9em; margin-top:0;">📍 Vị trí đọc cũ: ${resData.lastPosition}</p>` + contentHTML;
+                }
+                document.getElementById('modalContentBody').innerHTML = contentHTML;
+
+                loadReviews(bookId);
+                document.getElementById('bookModal').classList.remove('hidden');
+            } catch(e) { alert("Xảy ra lỗi khi mở sách!"); }
+        }
+
+        async function loadReviews(bookId) {
+            const res = await fetch(`/books/${bookId}/reviews`);
+            const reviews = await res.json();
+            const listContainer = document.getElementById('reviewsList');
+            listContainer.innerHTML = '';
+
+            if(reviews.length === 0) {
+                listContainer.innerHTML = `<p style="color: #4b5563; font-style: italic; font-size:0.9em;">Chưa có bình luận nào.</p>`;
+                return;
+            }
+
+            reviews.forEach(rev => {
+                const item = document.createElement('div');
+                item.style.margin = "8px 0";
+                item.style.background = "rgba(31, 41, 55, 0.7)";
+                item.style.padding = "8px 12px";
+                item.style.borderRadius = "6px";
+                item.innerHTML = `<strong style="color: #818cf8;">${rev.user_name || "Độc giả"}:</strong> <span style="color: #e2e8f0;">${rev.comment}</span>`;
+                listContainer.appendChild(item);
+            });
+        }
+
+        async function submitReview() {
+            const comment = document.getElementById('reviewInp').value;
+            if(!comment) return alert("Vui lòng điền nội dung cảm nghĩ!");
+
+            const bodyData = {
+                bookId: activeBookId,
+                comment: comment,
+                userName: currentUser ? currentUser.profile.full_name : "Độc giả",
+                userId: currentUser ? currentUser.id : ""
+            };
+
+            const res = await fetch('/books/review', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(bodyData)
+            });
+
+            if(res.ok) {
+                document.getElementById('reviewInp').value = '';
+                loadReviews(activeBookId);
+            } else {
+                alert("Lỗi khi gửi bình luận!");
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('bookModal').classList.add('hidden');
+            activeBookId = null;
+        }
+
+        function searchBooks() {
+            loadBooks(document.getElementById('searchInp').value);
+        }
+
+        function filterCat(cat, btn) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            loadBooks();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+/* --- THIẾT LẬP NỀN & KHUNG NHÌN CHUNG --- */
+#canvas3d {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+body {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #04060e;
+    color: #f8fafc;
+    overflow-x: hidden;
+}
+.hidden { display: none !important; }
+
+/* --- 🌟 ĐỊNH DẠNG LOGO SÁCH MỞ PHÁT SÁNG NEON --- */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Inter', sans-serif;
+    user-select: none;
+}
+/* Icon sách đập mạch */
+.logo-icon {
+    width: 28px;
+    height: 28px;
+    color: #818cf8;
+    filter: drop-shadow(0 0 6px rgba(129, 140, 248, 0.7));
+    animation: pulseGlow 2.5s infinite ease-in-out;
+}
+/* Văn bản Gradient Cyberpunk */
+.logo-text {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(45deg, #ffffff, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.logo-text span {
+    background: linear-gradient(45deg, #6366f1, #a855f7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+}
+.logo-text small {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    background: rgba(139, 92, 246, 0.2);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    color: #c084fc;
+    border-radius: 6px;
+    margin-left: 4px;
+    vertical-align: middle;
+}
+@keyframes pulseGlow {
+    0%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 5px rgba(129, 140, 248, 0.5));
+    }
+    50% {
+        transform: scale(1.06);
+        filter: drop-shadow(0 0 12px rgba(168, 85, 247, 0.8));
+    }
+}
+
+/* --- FORM ĐĂNG NHẬP / ĐĂNG KÝ (GLASSMORPHISM) --- */
+.auth-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+.auth-card {
+    background: rgba(10, 14, 26, 0.85);
+    padding: 40px;
+    border-radius: 16px;
+    text-align: center;
+    width: 340px;
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+}
+.auth-card h2 {
+    margin-top: 0;
+    background: linear-gradient(45deg, #fff, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.auth-card input {
+    display: block;
+    width: 90%;
+    padding: 12px;
+    margin: 15px auto;
+    background: rgba(31, 41, 55, 0.75);
+    border: 1px solid #4f46e5;
+    color: white;
+    border-radius: 8px;
+    outline: none;
+}
+.auth-card button {
+    width: 98%;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);
+}
+.auth-switch { margin-top: 15px; font-size: 0.85em; color: #9ca3af; }
+.auth-switch a { color: #818cf8; text-decoration: none; font-weight: 500; }
+
+/* --- TRANG CHỦ & ĐIỀU HƯỚNG --- */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 5%;
+    background: rgba(8, 12, 24, 0.75);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.cat-btn {
+    background: rgba(31, 41, 55, 0.5);
+    color: #9ca3af;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 7px 16px;
+    margin: 0 4px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 500;
+}
+.cat-btn.active, .cat-btn:hover {
+    background: #6366f1;
+    color: white;
+    border-color: #6366f1;
+    box-shadow: 0 0 12px #6366f1;
+}
+
+/* --- KHAY CHỨA SÁCH & HIỆU ỨNG TILT 3D --- */
+#booksContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 30px;
+    padding: 20px 5%;
+}
+.book-card {
+    background: rgba(17, 24, 39, 0.75);
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transform-style: preserve-3d;
+    transition: transform 0.1s ease-out, box-shadow 0.3s ease, border-color 0.3s;
+}
+.book-card:hover {
+    box-shadow: 0 12px 25px rgba(99, 102, 241, 0.45);
+    border-color: rgba(129, 140, 248, 0.6);
+}
+
+/* --- POPUP HỘP THOẠI XEM NỘI DUNG SÁCH --- */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+    backdrop-filter: blur(5px);
+}
+.modal-content {
+    background: rgba(24, 32, 47, 0.96);
+    padding: 30px;
+    border-radius: 14px;
+    width: 560px;
+    max-width: 90%;
+    border: 1px solid #4f46e5;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.85);
+    position: relative;
+}
+.close-btn {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 30px;
+    color: #9ca3af;
+    cursor: pointer;
+}
+.close-btn:hover { color: #fff; }
